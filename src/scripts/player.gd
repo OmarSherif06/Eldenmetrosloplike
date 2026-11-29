@@ -5,8 +5,9 @@ extends CharacterBody3D
 @export var jump_vel: float = 10;
 @export var mouse_sens: float = 0.01;
 @export var gravity: float = 9.8;
+@export var friction = 10;
+@export var air_res = 2;
 @onready var camera: Camera3D = $Camera3D;
-
 # Bob variables
 const BOB_FREQ = 2.0;
 const BOB_AMP = 0.08;
@@ -14,7 +15,7 @@ var t_bob = 0.0;
 
 # Fov variables
 const BASE_FOV: float = 75.0;
-const FOV_CHANGE: float = 1.5;
+const FOV_CHANGE: float = 1.9;
 
 var speed: float;
 
@@ -59,22 +60,23 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direction.x * speed;
 			velocity.z = direction.z * speed;
 		else:
-			# Slow down gradually
-			velocity.x = lerp(velocity.x, direction.x * speed, delta * 9.0)
-			velocity.z = lerp(velocity.z, direction.z * speed, delta * 9.0)
+			# Slow down gradually ground
+			velocity.x = lerp(velocity.x, direction.x * speed, delta * friction)
+			velocity.z = lerp(velocity.z, direction.z * speed, delta * friction)
 	else:
-		# Slow down gradually
-		velocity.x = lerp(velocity.x, direction.x * speed, delta * 3.0)
-		velocity.z = lerp(velocity.z, direction.z * speed, delta * 3.0)
+		# Slow down gradually air
+		velocity.x = lerp(velocity.x, direction.x * speed, delta * air_res)
+		velocity.z = lerp(velocity.z, direction.z * speed, delta * air_res)
 	
 	# Head bob
 	t_bob += delta * velocity.length() * float(is_on_floor())
 	camera.transform.origin = _headbob(t_bob)
 	
+	
 	# Fov
 	var velocity_clamp = clamp(velocity.length(), 0.5, sprint_speed * 2);
 	var target_fov = BASE_FOV + FOV_CHANGE * velocity_clamp;
-	camera.fov = lerp(camera.fov, target_fov, delta * 8.0);
+	camera.fov = lerp(camera.fov, target_fov, delta * 15);
 	
 	move_and_slide();
 
