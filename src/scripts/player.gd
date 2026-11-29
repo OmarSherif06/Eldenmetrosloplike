@@ -14,10 +14,11 @@ const BOB_AMP = 0.08;
 var t_bob = 0.0;
 
 # Fov variables
-const BASE_FOV: float = 75.0;
-const FOV_CHANGE: float = 1.9;
+const BASE_FOV: float = 90.0;
+const FOV_CHANGE: float = 1.3;
 
 var speed: float;
+var is_sprinting: bool;
 
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; 
@@ -49,8 +50,10 @@ func _physics_process(delta: float) -> void:
 	# Sprinting
 	if Input.is_action_pressed("Sprint"):
 		speed = sprint_speed;
+		is_sprinting = true;
 	else:
 		speed = walk_speed;
+		is_sprinting = false;
 	
 	# Movement
 	var input_dir = Input.get_vector("Left","Right","Forward","Back");
@@ -74,8 +77,13 @@ func _physics_process(delta: float) -> void:
 	
 	
 	# Fov
-	var velocity_clamp = clamp(velocity.length(), 0.5, sprint_speed * 2);
-	var target_fov = BASE_FOV + FOV_CHANGE * velocity_clamp;
+	
+	var target_fov = BASE_FOV
+	if is_sprinting and (abs(velocity.x) > 0.5 or abs(velocity.z) > 0.5):
+		target_fov *= FOV_CHANGE
+
+	#var velocity_clamp = clamp(velocity.length(), 0.5, sprint_speed * 2);
+	#var target_fov = BASE_FOV + FOV_CHANGE * velocity_clamp;
 	camera.fov = lerp(camera.fov, target_fov, delta * 15);
 	
 	move_and_slide();

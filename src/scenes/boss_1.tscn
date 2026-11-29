@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cynsi52j67g7v"]
+
+[ext_resource type="Script" uid="uid://cx57eyekqpbjo" path="res://src/scripts/boss_1.gd" id="1_i85oj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxgg2"]
+albedo_color = Color(0.49019608, 0.1254902, 1, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1i8a4"]
+material = SubResource("StandardMaterial3D_pxgg2")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1i8a4"]
+
+[node name="Boss1" type="CharacterBody3D" unique_id=1724635867]
+script = ExtResource("1_i85oj")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1386144431]
+mesh = SubResource("CapsuleMesh_1i8a4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=301067916]
+shape = SubResource("CapsuleShape3D_1i8a4")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1474847409]
